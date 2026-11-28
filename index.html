@@ -330,12 +330,15 @@
                     });
                 }
 
-                table.load("rows/count");
+                table.rows.load("count");
+                table.columns.load("count");
                 await context.sync();
+
+                const colCount = table.columns.count;
                 
                 // Chèn vào cuối bảng (ngay trước dòng Total)
                 let insertIndex = table.rows.count - 1; 
-                if (insertIndex < 1) insertIndex = 1;
+                if (insertIndex < 0) insertIndex = 0;
 
                 for (let i = 0; i < extractedResults.length; i++) {
                     const d = extractedResults[i];
@@ -365,6 +368,14 @@
                         String(d.tongSoTien ?? ""),
                         ""
                     ];
+
+                    // Đảm bảo số cột của mảng khớp với số cột thực tế của Table trong Excel
+                    while (rowData.length < colCount) {
+                        rowData.push("");
+                    }
+                    if (rowData.length > colCount) {
+                        rowData.length = colCount;
+                    }
 
                     table.rows.add(insertIndex + i, [rowData]);
                     await context.sync(); 
